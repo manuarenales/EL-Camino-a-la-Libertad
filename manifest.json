@@ -1,0 +1,9 @@
+{
+  "name": "Mi camino a la IF",
+  "short_name": "Mi IF",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1511",
+  "theme_color": "#10251d",
+  "icons": []
+}

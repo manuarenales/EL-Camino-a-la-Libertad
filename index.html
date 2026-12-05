@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10251d"><meta name="description" content="Seguimiento del progreso hacia la independencia financiera">
+<link rel="manifest" href="manifest.json"><title>Mi camino a la IF</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1511;--panel:#14241c;--muted:#a9b8ae;--green:#8de0a8;--line:#2c4436}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a3527 0,#0b1511 55%);color:#f4f8f5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:520px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+header{text-align:center;margin:8px 0 24px}.mark{font-size:30px}h1{font-size:25px;letter-spacing:.02em;margin:7px 0}p{color:var(--muted);margin:5px 0}
+.panel{background:rgba(20,36,28,.94);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 10px 30px #0002}
+.label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.percent{font-size:42px;font-weight:800;letter-spacing:-.04em;margin:5px 0 12px}
+.track{height:14px;background:#26372d;border-radius:99px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#57c785,#b7f5bd);border-radius:99px;transition:width .25s}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:14px}.row strong{font-variant-numeric:tabular-nums}.small{font-size:13px}
+.buttons{display:grid;gap:12px}.work{width:100%;border:0;border-radius:16px;padding:17px 15px;color:#092014;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 5px 0 #0002}.work:active{transform:translateY(2px)}.hotel{background:#b9e4ff}.wolt{background:#a6efb9}.work span{display:block;font-size:13px;font-weight:600;opacity:.75;margin-top:4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0d1b14;border-radius:14px;padding:13px}.stat strong{display:block;font-size:20px;margin-top:5px}
+.secondary{border:1px solid var(--line);border-radius:12px;background:transparent;color:#f4f8f5;padding:10px 12px;cursor:pointer}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.note{font-size:12px;line-height:1.5;color:var(--muted)}#toast{min-height:22px;color:var(--green);font-weight:650;text-align:center;margin:8px 0}.history{margin-top:12px;max-height:180px;overflow:auto}.history-item{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}
+dialog{width:min(92vw,420px);border:1px solid var(--line);border-radius:20px;background:#14241c;color:#f4f8f5;padding:22px;box-shadow:0 24px 80px #0009}dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}dialog h2{margin:0 0 8px;font-size:21px}label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}input,select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0b1511;color:#fff;font-size:16px}button{font-family:inherit}.primary{border:0;border-radius:12px;background:#a6efb9;color:#092014;font-weight:800;padding:13px 15px;cursor:pointer}.modal-actions{display:flex;gap:10px;margin-top:18px}.modal-actions>*{flex:1}.tiny{font-size:12px;color:var(--muted);line-height:1.5}
+</style></head>
+<body><main>
+<header><div class="mark">🌱</div><h1>MI CAMINO A LA IF</h1><p>Cada jornada te acerca a tu libertad.</p></header>
+<section class="panel">
+<div class="label">Progreso hacia tu objetivo</div><div class="percent" id="percent">0,00000 %</div>
+<div class="track" role="progressbar" aria-label="Progreso hacia la independencia financiera" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" id="bar"></div></div>
+<div class="row"><span class="small">Capital objetivo</span><strong id="goal">360.000,00 €</strong></div>
+<div class="row"><span class="small">Capital contabilizado</span><strong id="capital">0,00 €</strong></div>
+</section>
+<section class="panel">
+<div class="label">¿Qué has trabajado hoy?</div><div class="buttons" style="margin-top:14px">
+<button class="work hotel" id="hotel">🏨 He trabajado en el hotel<span>+0,0231 % · jornada</span></button>
+<button class="work wolt" id="wolt">🛵 He trabajado en Wolt<span>+0,01825 % · jornada</span></button>
+</div><div id="toast" aria-live="polite"></div>
+<div class="stats"><div class="stat"><span class="label">Días de hotel</span><strong id="hotelDays">0</strong></div><div class="stat"><span class="label">Días de Wolt</span><strong id="woltDays">0</strong></div></div>
+<div class="actions"><button class="secondary" id="openCapital">＋ Añadir capital</button><button class="secondary" id="undo">↶ Deshacer</button><button class="secondary" id="historyToggle">Historial</button><button class="secondary" id="reset">Reiniciar</button></div>
+<div class="history" id="history" hidden></div>
+</section>
+<p class="note">El capital inicial y los ingresos extra se convierten usando 137 ISK por euro. El progreso se guarda en este navegador y no se sincroniza con otros dispositivos.</p>
+</main>
+<dialog id="capitalDialog">
+<h2>Añadir capital</h2><p class="tiny">Registra el dinero que ya tienes o una aportación extraordinaria.</p>
+<form id="capitalForm">
+<label for="amount">Importe</label><input id="amount" type="number" min="1" step="any" placeholder="Ej. 3000000" required>
+<label for="currency">Moneda</label><select id="currency"><option value="ISK">Coronas islandesas (ISK)</option><option value="EUR">Euros (€)</option></select>
+<label for="description">Descripción</label><input id="description" maxlength="80" placeholder="Ej. Capital inicial del banco" value="Capital inicial del banco">
+<div class="modal-actions"><button type="button" class="secondary" id="cancelCapital">Cancelar</button><button type="submit" class="primary">Añadir capital</button></div>
+</form></dialog>
+<script>
+const RATES={hotel:0.0231,wolt:0.01825},GOAL=360000,ISK_PER_EUR=137,KEY='mi-if-progress-v1';
+let state={events:[]};try{const old=JSON.parse(localStorage.getItem(KEY));if(old&&Array.isArray(old.events))state=old;}catch(e){}
+const fmt=(n,d=2)=>Number(n).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+function eventValue(e){if(e.type==='capital')return (Number(e.amount)||0)/(e.currency==='ISK'?ISK_PER_EUR:1)/GOAL*100;return RATES[e.type]||0}
+function total(){return state.events.reduce((s,e)=>s+eventValue(e),0)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function render(){
+ const p=total(),capital=GOAL*p/100;document.getElementById('percent').textContent=fmt(p,5)+' %';document.getElementById('bar').style.width=Math.min(p,100)+'%';document.querySelector('[role=progressbar]').setAttribute('aria-valuenow',Math.min(p,100));document.getElementById('capital').textContent=fmt(capital)+' €';
+ document.getElementById('hotelDays').textContent=state.events.filter(e=>e.type==='hotel').length;document.getElementById('woltDays').textContent=state.events.filter(e=>e.type==='wolt').length;
+ const h=document.getElementById('history');h.innerHTML=state.events.slice().reverse().map(e=>{let name=e.type==='hotel'?'🏨 Hotel':e.type==='wolt'?'🛵 Wolt':'💰 '+escapeHtml(e.description||'Capital extra');return `<div class="history-item"><span>${name}<br><span class="tiny">${new Date(e.date).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})}</span></span><strong>+${fmt(eventValue(e),5)} %</strong></div>`}).join('')||'<p class="small">Todavía no hay registros.</p>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function add(type){state.events.push({type,date:new Date().toISOString(),id:Date.now()+Math.random()});save();render();document.getElementById('toast').textContent='¡Bien! +'+fmt(RATES[type],5)+' % hacia tu IF.'}
+document.getElementById('hotel').addEventListener('click',()=>add('hotel'));document.getElementById('wolt').addEventListener('click',()=>add('wolt'));
+const dlg=document.getElementById('capitalDialog');
+document.getElementById('openCapital').addEventListener('click',()=>{if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','')});
+document.getElementById('cancelCapital').addEventListener('click',()=>dlg.close());
+document.getElementById('capitalForm').addEventListener('submit',e=>{
+ e.preventDefault();const amount=Number(document.getElementById('amount').value),currency=document.getElementById('currency').value,description=document.getElementById('description').value.trim()||'Capital extra';
+ if(!Number.isFinite(amount)||amount<=0){document.getElementById('amount').focus();return}
+ state.events.push({type:'capital',amount,currency,description,date:new Date().toISOString(),id:Date.now()+Math.random()});save();render();dlg.close();e.target.reset();document.getElementById('description').value='Capital extra';document.getElementById('toast').textContent='Capital añadido correctamente.';document.getElementById('amount').value='';
+});
+document.getElementById('undo').addEventListener('click',()=>{if(!state.events.length){document.getElementById('toast').textContent='No hay registros que deshacer.';return}const e=state.events.pop();save();render();document.getElementById('toast').textContent='Último registro deshecho.'});
+document.getElementById('historyToggle').addEventListener('click',()=>{const h=document.getElementById('history');h.hidden=!h.hidden;document.getElementById('historyToggle').textContent=h.hidden?'Historial':'Ocultar historial'});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('¿Seguro que quieres borrar todo el progreso y el historial?')){state={events:[]};save();render();document.getElementById('toast').textContent='Datos reiniciados.'}});
+render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

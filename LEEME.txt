@@ -1,0 +1,5 @@
+Mi camino a la IF — versión corregida
+
+El botón pequeño «＋ Añadir capital» abre una ventana emergente. Introduce importe, moneda (ISK o EUR) y descripción; luego pulsa «Añadir capital». El capital se suma al progreso y aparece en el historial. Conversión orientativa: 137 ISK por EUR.
+
+Para instalar como PWA, sirve los archivos desde una URL HTTPS y abre en Chrome > menú ⋮ > Añadir a pantalla de inicio. Los datos permanecen en el almacenamiento local de ese navegador.
